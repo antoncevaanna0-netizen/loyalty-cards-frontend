@@ -2,12 +2,10 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import HCaptcha from '@hcaptcha/react-hcaptcha';
 import '../App.css';
 
 function Register() {
   const navigate = useNavigate();
-  const captchaRef = useRef(null);
   
   const [step, setStep] = useState(1);
   const [contact, setContact] = useState('');
@@ -24,24 +22,17 @@ function Register() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [testCode, setTestCode] = useState('');
-  const [captchaToken, setCaptchaToken] = useState('');
 
   const handleRequestCode = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    if (!captchaToken) {
-      setError('Пожалуйста, подтвердите что вы не робот');
-      setLoading(false);
-      return;
-    }
-
+    
     try {
       const response = await axios.post('https://loyalty-cards-backend-production.up.railway.app/api/auth/request-code', { 
-        contact,
-        captchaToken 
-      });
+    contact
+});
       setSuccess(response.data.message);
       setTestCode(response.data.testCode);
       setStep(2);
@@ -49,8 +40,6 @@ function Register() {
       setError(err.response?.data?.errors?.[0]?.msg || err.response?.data?.error || 'Ошибка отправки кода');
     } finally {
       setLoading(false);
-      captchaRef.current?.resetCaptcha();
-      setCaptchaToken('');
     }
   };
 
@@ -102,14 +91,7 @@ function Register() {
             />
           </div>
 
-          <div className="form-group" style={{ display: 'flex', justifyContent: 'center' }}>
-            <HCaptcha
-              ref={captchaRef}
-              sitekey={process.env.REACT_APP_HCAPTCHA_SITE_KEY || "10000000-ffff-ffff-ffff-000000000001"}
-              onVerify={(token) => setCaptchaToken(token)}
-              theme="light"
-            />
-          </div>
+          
 
           <button type="submit" disabled={loading}>
             {loading ? 'Отправка...' : 'Получить код'}
